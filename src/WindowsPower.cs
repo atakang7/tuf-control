@@ -85,6 +85,9 @@ public sealed class WindowsPower : IWindowsPower
 		Put(scheme, ac, ac: true);
 		Put(scheme, dc, ac: false);
 		Check(PowerSetActiveScheme(IntPtr.Zero, ref scheme));
+		// The Settings "Power mode" (e.g. Best power efficiency) is an overlay that overrides these values;
+		// reset it to Balanced so the plan is what actually runs. Undocumented, so a failure is not fatal.
+		PowerSetActiveOverlayScheme(Guid.Empty);
 	}
 
 	private static void Validate(WindowsCpu v)
@@ -153,6 +156,9 @@ public sealed class WindowsPower : IWindowsPower
 
 	[DllImport("powrprof.dll")]
 	private static extern uint PowerWriteDCValueIndex(nint rootPowerKey, ref Guid schemeGuid, ref Guid subGroupGuid, ref Guid settingGuid, uint value);
+
+	[DllImport("powrprof.dll")]
+	private static extern uint PowerSetActiveOverlayScheme(Guid overlaySchemeGuid);
 
 	[DllImport("powrprof.dll")]
 	private static extern uint PowerReadFriendlyName(nint rootPowerKey, ref Guid schemeGuid, nint subGroupGuid, nint settingGuid, nint buffer, ref uint bufferSize);
